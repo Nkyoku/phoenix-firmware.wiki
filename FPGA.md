@@ -1,6 +1,6 @@
 # はじめに
 ここではFPGAのHDLおよびNios IIのファームウェアについて解説する。
-補足資料として本基板においてFPGAにどのようなICや部品が接続されているかについて[Phoenix FPGAインターフェース編 - BlankaLilio](https://blankalilio.blogspot.com/2020/12/phoenix-fpga-connectivity.html)で解説されている。  
+補足資料として本基板のFPGAにどのようなICや部品が接続されているかについて[Phoenix FPGAインターフェース編 - BlankaLilio](https://blankalilio.blogspot.com/2020/12/phoenix-fpga-connectivity.html)で解説されている。  
 
 IntelのFPGAの情報は代理店であるマクニカの技術情報サイトで多く見つかるので参考にすると良いだろう。
 - [技術コンテンツ - Nios II](https://macnicago.zendesk.com/hc/ja/sections/360002865472-Nios-II)
@@ -64,7 +64,7 @@ IntelのFPGAの情報は代理店であるマクニカの技術情報サイト�
     - i2c_master/[i2c_master.sv](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/ip/i2c_master/i2c_master.sv)  
     レジスタベースのアクセスが可能なI2CマスターIP
     - imu_spim/[imu_spim.sv](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/ip/imu_spim/imu_spim.sv)  
-    IMUから測定値を自動でフェッチするSPIマスターIP
+    IMUの測定値を自動でフェッチするSPIマスターIP
   - controller.qsys  
   モーター制御を行うNios IIを含むPlatform Designerのシステムファイル  
   - controller  
@@ -75,8 +75,13 @@ IntelのFPGAの情報は代理店であるマクニカの技術情報サイト�
 ファイル名が"_hw.tcl"で終わるファイルは作ったHDLをPlatform DesignerでIPとして扱えるようにIP情報を記述するファイルである。
 
 ## Block Diagram
-以下にブロック図を示す。クロックドメインブリッジやシンクロナイザ等の細かいモジュールは省略している。
+以下にトップレベルのブロック図を示す。クロックドメインブリッジやシンクロナイザ等の細かいモジュールは省略している。
 ![FPGA Block Diagram](images/fpga_hdl_block_diagram.svg)
+
+以下にベクトル制御モーターコントローラの内部構造のブロック図を示す。
+dq電流のPI制御をする部分までベクトル制御のアルゴリズムをハードウェア化している。
+![Vector Controller Block Diagram](images/fpga_vc_block_diagram.svg)
+muxed_park_tranformモジュールは一つのpark_transformモジュールを順変換と逆変換で使いまわすためのものである。
 
 # Nios II
 ## Files

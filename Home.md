@@ -1,6 +1,6 @@
-# [FPGA](FPGA.md)
+# [FPGA](FPGA)
 
-# [Jetson](Jetson.md)
+# [Jetson](Jetson)
 
 # SLG46826G
 どのようなシーケンスで基板の電源を制御しているかについては  
