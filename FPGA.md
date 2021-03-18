@@ -4,7 +4,7 @@
 
 IntelのFPGAの情報は代理店であるマクニカの技術情報サイトで多く見つかるので参考にすると良いだろう。
 - [技術コンテンツ - Nios II](https://macnicago.zendesk.com/hc/ja/sections/360002865472-Nios-II)
-- [Nios®II はじめてガイド Nios®II 簡易チュートリアル](https://www.macnica.co.jp/business/semiconductor/articles/pdf/ELS1440_Q1700_10__1.pdf) (PDF)
+- [Nios®II はじめてガイド Nios®II 簡易チュートリアル](https://www.macnica.co.jp/business/semiconductor/articles/pdf/ELS1440_Q1700_10__1.pdf)
 - [Nios® II - Vectored Interrupt Controller の実装手法](https://www.macnica.co.jp/business/semiconductor/articles/intel/133528/)
 - [\[Nios II\] オンチップ・メモリからの起動 ～時短編～](https://www.macnica.co.jp/business/semiconductor/articles/intel/133374/) コンパイル済みのデザイン中のNios IIのバイナリだけ更新する
 
@@ -78,7 +78,7 @@ IntelのFPGAの情報は代理店であるマクニカの技術情報サイト�
 以下にトップレベルのブロック図を示す。クロックドメインブリッジやシンクロナイザ等の細かいモジュールは省略している。
 ![FPGA Block Diagram](images/fpga_hdl_block_diagram.svg)
 
-以下にベクトル制御モーターコントローラの内部構造のブロック図を示す。
+以下にvector_controllerの内部構造のブロック図を示す。
 dq電流のPI制御をする部分までベクトル制御のアルゴリズムをハードウェア化している。
 ![Vector Controller Block Diagram](images/fpga_vc_block_diagram.svg)
 muxed_park_tranformモジュールは一つのpark_transformモジュールを順変換と逆変換で使いまわすためのものである。
@@ -108,7 +108,7 @@ muxed_park_tranformモジュールは一つのpark_transformモジュールを�
       - [shared_memory_manager.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/shared_memory_manager.hpp), [shared_memory_manager.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/shared_memory_manager.cpp)  
       共有メモリの管理を行う
       - [stream_transmitter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/stream_transmitter.hpp), [stream_transmitter.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/stream_transmitter.cpp)  
-      UARTでJetsonに定期的にデータを送る
+      UARTでJetsonへ定期的にデータを送る
       - [dribble_controller.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/dribble_controller.hpp), [dribble_controller.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/dribble_controller.cpp)  
       ドリブルモーターを制御する
       - [wheel_controller.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/wheel_controller.hpp), [wheel_controller.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/wheel_controller.cpp)  
@@ -143,7 +143,94 @@ muxed_park_tranformモジュールは一つのpark_transformモジュールを�
   - controller_bsp  
   controllerのBSP (HAL、API、リンカースクリプトなどをまとめた自動生成されるパッケージ)
 
+## 共有メモリ
+FPGAにはJetsonからSPI経由でアクセス可能な1KBの共有メモリが実装されている。
+この領域にパラメータを書き込むことでロボットに指令値と制御ゲインを与えることができる。
+また後述するがエラーフラグ、フォルトフラグといったステータスフラグの確認とエラーフラグの解除にも使われる。  
+共有メモリの構造は[shared_memory.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/include/shared_memory.hpp)で定義されている。  
+```
+struct SharedMemory_t {
+    uint32_t ErrorFlags;
+    uint32_t FaultFlags;
+    uint32_t HeadChecksum;
+    struct Parameters_t {
+        uint32_t FrameNumber;
+        <<<パラメータ本体>>>
+    } Parameters;
+    uint32_t TailChecksum;
+};
+```
+共有メモリにパラメータを書き込む際、パラメータ本体とFrameNumberを合わせたデータのチェックサムを計算し、その値をHeadChecksumとTailChecksumにパラメータと一緒に書き込む。この手順により書き換え途中の共有メモリからNios IIがパラメータを読み出すことを防いでいる。FrameNumberはパラメータを書き込むたびにインクリメントすることでパラメータの更新をNios IIに伝える。  
+Jetsonから見た共有メモリーのベースアドレスは0x00000000番地である。  
+SPI経由でのメモリーアクセス方法は[SPI Slave/JTAG to Avalon Master Bridge Cores](https://www.intel.co.jp/content/dam/altera-www/global/ja_JP/pdfs/literature/hb/nios2/qts_qii55011.pdf)で部分的に解説されている。
 
+## Nios IIプログラムの一時書き換え
+制御プログラムのテストのためにNios IIの命令メモリ(instruction_rom_0)は共有メモリと同じくSPI経由で書き換えられるようになっている。
+命令メモリはJetsonから見て0xA5A50000番地をベースにマッピングされている。
+Nios IIの実行中にこれを書き換えると非常に危ないので書き換えている最中はFPGA_MODEピンをLowに駆動してNios IIとその周辺機能にリセットをかけること。
 
+## ストリーム
+UART経由でFPGAで測定したデータや制御情報をJetsonに一方的に転送している。  
+送るデータの構造は[stream_data.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/include/stream_data.hpp)で定義されている。  
+データはAvalon-ST Packets to Bytes ConverterによってAvalon-STのパケットからバイトストリームに変換されてUART上を流れる。データを送信する処理はmSGDMAによって行われるためCPUの負荷を少なく抑えることができている。  
+UARTのボーレートはJetsonの上限である4Mbps、フレーム形式はデータ8ビット、ストップビット2ビット、パリティなしである。Avalon-STのパケットをバイトストリームに変換する際、エスケープ処理によってペイロードは最大で2倍に膨れ上がるため使用する帯域は182KB/s以下にする必要がある。帯域が限られているため32bit浮動小数点数は16bit浮動小数点数に変換して転送している。
 
+## 異常検知
+CentralizedMonitorは異常検知の情報を集約し異常発生時にモーターを停止させる。異常には2種類あり軽微なものは「エラー」、重度のものは「フォルト」として扱いを変えている。エラーはJetsonからエラーフラグを解除することでロボットの動作を再開させられるがフォルトはロボットの電源を入れなおす(あるいはNios IIをリセットする)ことでしか解除できない。  
 
+エラーとは以下に示す異常である。
+- ModuleSleep  
+Jetsonがスリープ状態である
+- FpgaStop  
+GreenPAKから停止指示が発されている
+- Dc48vUnderVoltage  
+DC/DCコンバータの出力電圧低下  
+過負荷時に起きるかもしれない
+- Dc48vOverVoltage  
+DC/DCコンバータの出力電圧超過  
+モーターを急減速した際の回生発電により発生するおそれがある
+- Motor[n]OverCurrent  
+n番目のモーターの軽度の過電流 (未実装)
+- Motor[n]HallSensor  
+n番目のモーターのホールセンサー異常、断線
+
+フォルトとは以下に示す異常である。
+- Adc2Timeout  
+ADC2からデータが取得できない
+- ImuTimeout  
+IMUからデータが取得できない
+- Motor[n]OverTemperature  
+n番目のモータードライバの過熱シャットダウン  
+DRV8312のnOTWがLowになると検知される
+- Motor[n]OverCurrent  
+n番目のモータードライバの過電流シャットダウン  
+DRV8312のnFAULTがLowになると検知される
+- FaultCauseMotor1LoadSwitch  
+ホールセンサー、エンコーダのロードスイッチの過電流  
+ホールセンサーやエンコーダの配線がショートすると起きるかもしれない
+
+なおエンコーダの異常や断線を検知する機能は盛り込んでいないため覚悟すること。
+
+エラーフラグを解除するにはJetsonから共有メモリーのErrorFlagsに0xFFFFFFFFを書き込む。
+するとエラーフラグの解除が試みられ、解除に成功すればこの値が0になる。
+0にならない場合はエラーの原因が残っていることを意味する。
+新たに有効なパラメータを共有メモリーに書き込むとロボットはモーター制御を再開する。
+
+## 車輪制御
+車輪制御のブロック図を以下に示す。
+![車輪制御のブロック図](images/nios_ii_wheel_control.svg)
+Jetsonからの指令値は従来通り機体のX,Y方向の並進速度[m/s]と回転速度ω[rad/s]で与えられる。
+指令値はその大きさと変化の割合が制限され車輪速度や機体速度のコントローラに与えられる。
+
+車輪速度コントローラは指令値の機体速度を実現するための4つの車輪の速度を制御する。
+機体速度コントローラは指令値の機体速度と現在の機体速度の推定値との間の誤差をある程度まで補正するように電流指令値を出す。
+2つのコントローラの出力は電流制限されてベクトル制御のq相の電流指令値として設定される。
+この際、電源が出力できる電流のうち機体速度コントローラが使わなかった分の電流を車輪速度コントローラが使うことができる。
+ただし機体速度コントローラより車輪速度コントローラのほうが常に使用できる電流は多い。
+そうしないと車体が浮いているときにモーターを回すと発散してしまう。  
+ちなみに機体速度コントローラはスリップしている車輪に関してはそれが使えないものとして機体速度の制御を行う。
+例えば機体の前方2つの車輪がスリップしていたら前後方向と角速度の制御のみ行うようになる。
+
+機体速度の推定はエンコーダとIMUの測定を行う。
+回転速度に関してはジャイロスコープの値を信用し、並進速度は加速度センサーとエンコーダを相補的に用いて推定する。
+エンコーダのみから計算した機体の回転速度がジャイロスコープの値とかけ離れていたり、接地していれば打ち消されるはずの車輪速度だった場合、加速度センサーの値を信用し、エンコーダの値が妥当だったらエンコーダの値を信用する。
