@@ -3,8 +3,7 @@
 Jetson側の制御プログラムはROS2を利用して書かれている。
 Jetson Nanoは現時点でUbuntu 18.04なので利用できるROS2のバージョンはEloquentである。
 
-補足資料として本基板のFPGAにどのようなICや部品が接続されているかについて[Phoenix FPGAインターフェース編 - BlankaLilio](https://blankalilio.blogspot.com/2020/11/phoenix-jetson-connectivity.html)で解説されている。 
-構造
+補足資料として本基板のJetson Nano回りの配線がどのようになっているかについて[Phoenix Jetsonインターフェース編 - BlankaLilio](https://blankalilio.blogspot.com/2020/11/phoenix-jetson-connectivity.html)で解説されているので参考にされたし。 
 
 # ファイル
 - Jetson/ros2/src
