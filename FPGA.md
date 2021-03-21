@@ -10,7 +10,8 @@ IntelのFPGAの情報は代理店であるマクニカの技術情報サイト�
 
 # HDL
 ## ファイル
-- FPGA/App
+- FPGA/App  
+Applicationモードのプロジェクト
   - hdl
     - [top.sv](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/hdl/top.sv)  
     トップレベルデザイン (このHDLのポートがFPGAのI/Oピンになる)
@@ -71,6 +72,29 @@ IntelのFPGAの情報は代理店であるマクニカの技術情報サイト�
   controller.qsysから生成されるHDLを含むディレクトリ
   - controller.sopcinfo  
   controller.qsysから生成されるシステムの情報 (Nios IIのBSPの生成に用いる)
+  - output_files
+    - output_file.cof  
+    Convert Programming Filesのセットアップデータ  
+    `PhoenixFPGA.jic`と`PhoenixFPGA_auto.rpd`を生成する
+    - PhoenixFPGA.sof  
+    生成されたビットストリーム
+    - PhoenixFPGA.jic  
+    ProgrammerでJTAGからフラッシュメモリに書き込むデータ
+    - PhoenixFPGA_auto.rpd  
+    リモートアップデートでフラッシュメモリに書き込むデータ
+- FPGA/Factory  
+Factoryモードのプロジェクト
+  - hdl
+    - [top.sv](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/Factory/hdl/top.sv)  
+    Factoryモードのトップレベルデザイン
+  - output_files
+    - output_file.cof  
+    Factoryモード用のConvert Programming Filesのセットアップデータ  
+    `PhoenixFPGA.jic  `を生成する
+    - PhoenixFPGA.sof  
+    Factoryモード用のビットストリーム
+    - PhoenixFPGA.jic  
+    Factoryモード用のJTAG経由でフラッシュメモリに書き込むデータ
 
 ファイル名が"_hw.tcl"で終わるファイルは作ったHDLをPlatform DesignerでIPとして扱えるようにIP情報を記述するファイルである。
 
@@ -139,7 +163,6 @@ muxed_park_tranformモジュールは一つのpark_transformモジュールを�
         motor_controller.svのドライバ
         - [vector_controller.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/peripheral/vector_controller.hpp)  
         vector_controller_master.svのドライバ
-
   - controller_bsp  
   controllerのBSP (HAL、API、リンカースクリプトなどをまとめた自動生成されるパッケージ)
 
