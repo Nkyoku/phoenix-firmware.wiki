@@ -169,6 +169,14 @@ SPI経由でのメモリーアクセス方法は[SPI Slave/JTAG to Avalon Master
 命令メモリはJetsonから見て0xA5A50000番地をベースにマッピングされている。
 Nios IIの実行中にこれを書き換えると非常に危ないので書き換えている最中はFPGA_MODEピンをLowに駆動してNios IIとその周辺機能にリセットをかけること。
 
+## リモートアップデート
+FPGAをFactoryモードに入れることでJetson NanoからFPGAのビットストリームが格納されたフラッシュメモリにアクセス可能になる。
+フラッシュメモリにはFactoryモードのイメージとApplicationモードのイメージの2つが格納されていて、FPGAのリセット時にはまずFactoryイメージからコンフィギュレーションが行われる。
+FactoryモードではFPGA_MODEピンがLowに駆動されていなければApplicationモードのイメージでのリコンフィギュレーションが行われる。もしFPGA_MODEピンがLowに駆動されていればその間、FPGAはJetson Nanoとの間のSPI信号をフラッシュメモリにバイパスする。
+これによりJetson Nanoはフラッシュメモリの書き換えが可能になる。  
+フラッシュメモリは2MBの容量があり、Factoryイメージは前半の1MB、Applicationイメージは後半の1MBに格納される。
+ライトプロテクトを設定するつもりはないので間違ったイメージを書き換えないように注意すること。
+
 ## ストリーム
 UART経由でFPGAで測定したデータや制御情報をJetsonに一方的に転送している。  
 送るデータの構造は[stream_data.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/include/stream_data.hpp)で定義されている。  

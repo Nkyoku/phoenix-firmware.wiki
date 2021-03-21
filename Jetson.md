@@ -30,6 +30,8 @@ Jetson Nanoは現時点でUbuntu 18.04なので利用できるROS2のバージ�
       I2Cの制御クラス
       - [ads1015.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/ads1015.cpp), [ads1015.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/ads1015.hpp)  
       ADS1015の制御クラス
+      - [eqcp.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/epcq.cpp), [eqcp.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/epcq.hpp)  
+      フラッシュメモリの制御クラス
       - [avalon_mm.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/avalon_mm.cpp), [avalon_mm.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/avalon_mm.hpp)  
       SPI経由でAvalon-MMバスにアクセスするクラス
       - [avalon_st.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/avalon_st.cpp), [avalon_st.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/Jetson/ros2/src/phoenix/src/avalon_st.hpp)  
