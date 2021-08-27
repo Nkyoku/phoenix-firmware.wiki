@@ -137,8 +137,17 @@ muxed_park_tranformモジュールは一つのpark_transformモジュールを�
       ドリブルモーターを制御する
       - [wheel_controller.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/wheel_controller.hpp), [wheel_controller.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/wheel_controller.cpp)  
       車輪モーターを制御する
-      - [filter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter.hpp)  
-      ソフトウェアIIRフィルタ
+      - [fpu.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/fpu.hpp)  
+      FPUのカスタム命令を呼び出す関数の宣言
+      - filter
+        - [lpf.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/lpf.hpp)  
+        ソフトウェアIIR LPFフィルタ
+        - [gravity_filter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/gravity_filter.hpp)  
+        重力加速度を分離するMahonyフィルタ
+        - [torque_observer.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/torque_observer.hpp)  
+        トルク推定器
+        - [velocity_filter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/velocity_filter.hpp)  
+        エンコーダとIMUから車体速度を推定するカルマンフィルタ
       - driver
         - [adc2.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/driver/adc2.hpp), [adc2.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/driver/adc2.cpp)  
         ADS1015を制御するドライバ
@@ -248,25 +257,6 @@ DRV8312のnFAULTがLowになると検知される
 するとエラーフラグの解除が試みられ、解除に成功すればこの値が0になる。
 0にならない場合はエラーの原因が残っていることを意味する。
 新たに有効なパラメータを共有メモリーに書き込むとロボットはモーター制御を再開する。
-
-## 車輪制御
-車輪制御のブロック図を以下に示す。
-![車輪制御のブロック図](images/nios_ii_wheel_control.svg)
-Jetsonからの指令値は従来通り機体の前後(Y),左右(X)方向の並進速度[m/s]と回転速度ω[rad/s]で与えられる。
-指令値はその大きさと変化の割合が制限され車輪速度や機体速度のコントローラに与えられる。
-
-車輪速度コントローラは指令値の機体速度を実現するための4つの車輪の速度を制御する。
-機体速度コントローラは指令値の機体速度と現在の機体速度の推定値との間の誤差をある程度まで補正するように電流指令値を出す。
-2つのコントローラの出力は電流制限されて合算されてベクトル制御のq相の電流指令値として設定される。
-この際、電源が出力できる電流のうち機体速度コントローラが使わなかった分の電流を車輪速度コントローラが使うことができる。  
-機体速度コントローラより車輪速度コントローラのほうが常に使用できる電流は多い。
-そうしないと車体が浮いているときにモーターを回すと発散してしまうためである。  
-ちなみに機体速度コントローラはスリップしている車輪に関してはそれが使えないものとして機体速度の制御を行う。
-例えば機体の前方2つの車輪がスリップしていたら3自由度の制御は不可能になるため前後方向と角速度の2自由度の制御のみ行うようになる。
-
-機体速度の推定はエンコーダとIMUの測定を行う。
-回転速度に関してはジャイロスコープの値を信用し、並進速度は加速度センサーとエンコーダを相補的に用いて推定する。
-エンコーダのみから計算した機体の回転速度がジャイロスコープの値とかけ離れていたり、接地していれば打ち消されるはずの車輪速度だった場合は加速度センサーの値を信用し、反対にエンコーダの値が妥当だったらエンコーダの値を信用する。
 
 ## LED
 FPGAは基板の辺に設けられている5つのLEDの点灯パターンで現在の状態を表現している。  
