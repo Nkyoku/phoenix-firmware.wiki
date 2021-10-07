@@ -1,0 +1,7 @@
+\frac{\partial f(\vec{x}_t, \vec{u}_t)}{\partial \vec{x}_{t-1}} = E +
+\begin{bmatrix}
+    -\frac{sin^2 \phi}{M}(K_{f1} + K_{f2} + K_{f3} + K_{f4})                 & \frac{sin \phi cos \phi}{M}(K_{f1} - K_{f2} + K_{f3} - K_{f4}) + \Omega & \frac{R sin \phi}{M}(K_{f1} - K_{f2} - K_{f3} + K_{f4}) + V_y  & -\frac{sin \phi}{M}(r \omega_1 - v_1) & \frac{sin \phi}{M}(r \omega_2 - v_2) &  \frac{sin \phi}{M}(r \omega_3 - v_3) & -\frac{sin \phi}{M}(r \omega_4 - v_4) \\
+     \frac{sin \phi cos \phi}{M}(K_{f1} - K_{f2} + K_{f3} - K_{f4}) - \Omega & -\frac{cos^2 \phi}{M}(K_{f1} + K_{f2} + K_{f3} + K_{f4})                & \frac{R cos \phi}{M}(-K_{f1} - K_{f2} + K_{f3} + K_{f4}) - V_x &  \frac{cos \phi}{M}(r \omega_1 - v_1) & \frac{cos \phi}{M}(r \omega_2 - v_2) & -\frac{cos \phi}{M}(r \omega_3 - v_3) & -\frac{sin \phi}{M}(r \omega_4 - v_4) \\
+     \frac{R sin \phi}{J}(K_{f1} - K_{f2} - K_{f3} + K_{f4})                 & \frac{R cos \phi}{J}(-K_{f1} - K_{f2} + K_{f3} + K_{f4})                & -\frac{R^2}{J}(K_{f1} + K_{f2} + K_{f3} + K_{f4})              &  \frac{R}{J}(r \omega_1 - v_1)        & \frac{R}{J}(r \omega_2 - v_2)        & \frac{R}{J}(r \omega_3 - v_3)         & \frac{R}{J}(r \omega_4 - v_4) \\
+     \vec{O} & \vec{O} & \vec{O} & \vec{O} & \vec{O} & \vec{O} & \vec{O}
+\end{bmatrix} \Delta t

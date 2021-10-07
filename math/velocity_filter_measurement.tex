@@ -1,0 +1,23 @@
+\begin{aligned}
+    h(\vec{x}_t) &= 
+    \begin{bmatrix}
+        \frac{K_t \vec{I} - r \vec{F}}{J_w} \\
+        \frac{sin \phi}{M}(-F_1 + F_2 + F_3 - F_4) \\
+        \frac{cos \phi}{M}(F_1 + F_2 - F_3 - F_4) \\
+        \Omega
+    \end{bmatrix} \\
+    \vec{y}_t &=
+    \begin{bmatrix}
+        \vec{\dot{\omega}} \\
+        a_x \\
+        a_y \\
+        \omega_z
+    \end{bmatrix}
+\end{aligned}
+
+\begin{aligned}
+    \mathrm{where} \\
+    a_x &= \mathrm{Accelerometer\ X\ output\ [m/s^2]} \\
+    a_y &= \mathrm{Accelerometer\ Y\ output\ [m/s^2]} \\
+    \omega_z &= \mathrm{Gyroscope\ Z\ output\ [rad/s]}
+\end{aligned}

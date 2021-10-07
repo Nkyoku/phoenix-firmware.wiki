@@ -1,0 +1,25 @@
+\begin{aligned}
+    R &= diag \left(
+    \begin{bmatrix}
+        (\frac{r sin \phi}{M} {\displaystyle \sum_i K_{f,i}} \sigma_{enc})^2 \\
+        (\frac{r cos \phi}{M} {\displaystyle \sum_i K_{f,i}} \sigma_{enc})^2 \\
+        (\frac{R r}{J} {\displaystyle \sum_i K_{f,i}} \sigma_{enc})^2 \\
+        \sigma_{K_f}^2 \\
+        \sigma_{K_f}^2 \\
+        \sigma_{K_f}^2 \\
+        \sigma_{K_f}^2
+    \end{bmatrix} {\Delta t}^2
+    \right) \\
+
+    Q &= diag \left(
+    \begin{bmatrix}
+        (\frac{K_t}{J_w} \sigma_I)^2 + (\sigma_{enc} / \Delta t)^2 \\
+        (\frac{K_t}{J_w} \sigma_I)^2 + (\sigma_{enc} / \Delta t)^2 \\
+        (\frac{K_t}{J_w} \sigma_I)^2 + (\sigma_{enc} / \Delta t)^2 \\
+        (\frac{K_t}{J_w} \sigma_I)^2 + (\sigma_{enc} / \Delta t)^2 \\
+        \sigma_{a_x}^2 \\
+        \sigma_{a_y}^2 \\
+        \sigma_{g_z}^2
+    \end{bmatrix}
+    \right)
+\end{aligned}

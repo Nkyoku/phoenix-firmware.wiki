@@ -1,0 +1,6 @@
+\begin{aligned}
+    H_t &= \left. \frac{\partial h(\vec{x}_{t-1})}{\partial \vec{x}_{t-1}} \right|_{\vec{x}_{t-1} = \vec{\mu}_{t-1}} \\
+    K_t &= \hat{\Sigma}_t (H_t \hat{\Sigma}_t H_t^T + Q_t)^{-1} \\
+    \Sigma_t &= (E - K_t H_t) \hat{\Sigma}_t \\
+    \vec{\mu}_t &= \vec{\hat{\mu}}_t + K_t \left( \vec{y}_t - h(\vec{\hat{\mu}}_t) \right)
+\end{aligned}

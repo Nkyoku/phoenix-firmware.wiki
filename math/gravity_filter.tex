@@ -1,0 +1,31 @@
+\begin{aligned}
+    \vec{e}_t &= \begin{cases}
+        \frac{\vec{\tilde{a}}_t \times \vec{g}_{t-1}}{||\vec{g}_{t-1}||^2} & g_{th} < ||\vec{g}_{t-1}|| \\
+        \vec{0} & \mathrm{otherwise}
+    \end{cases} \\
+    \vec{I}_t &= \begin{cases}
+        \vec{I}_{t-1} + \vec{e}_t & g_{th} < ||\vec{g}_{t-1}|| \\
+        (1 - \Delta t) \vec{I}_{t-1} & \mathrm{otherwise}
+    \end{cases} \\
+    \vec{\omega}_t &= \vec{\tilde{\omega}}_t + K_p \vec{e}_t + K_i \vec{I}_t \\
+    \vec{g}_t &= \begin{cases}
+        R(\vec{\omega}_t \Delta t)^T \vec{g}_{t-1} \left( (1 - K_g) + K_g \frac{||\vec{\tilde{a}}_t||}{||\vec{g}_{t-1}||} \right) & g_{th} < ||\vec{g}_{t-1}|| \\
+        (1 - K_g) R(\vec{\omega}_t \Delta t)^T \vec{g}_{t-1} + K_g \vec{\tilde{a}}_t & \mathrm{otherwise}
+    \end{cases} \\
+    \vec{a}_t &= \vec{\tilde{a}}_t - \vec{g}_t
+\end{aligned}
+
+\begin{aligned}
+    \mathrm{where} & \\
+    \vec{\tilde{a}} &= \mathrm{Raw\ values\ of\ the\ accelerometer\ [m/s^2]} \\
+    \vec{a} &= \mathrm{Compensated\ values\ of\ the\ accelerometer\ [m/s^2]} \\
+    \vec{\tilde{\omega}} &= \mathrm{Raw\ values\ of\ the\ gyroscope\ [rad/s]} \\
+    \vec{\omega} &= \mathrm{Compensated\ values\ of\ the\ gyroscope\ [rad/s]} \\
+    \vec{g} &= \mathrm{Counterforce\ of\ the\ gravity\ [m/s^2]} \\
+    \Delta t &= \mathrm{Update\ period\ [s]} \\
+    K_g &= \mathrm{Gravity\ gain} \\
+    K_p &= \mathrm{P\ gain\ of\ Mahony\ filter} \\
+    K_i &= \mathrm{I\ gain\ of\ Mahony\ filter} \\
+    g_{th} &= \mathrm{Gravity\ threshold\ [m/s^2]} \\
+    R(\vec{\theta}) &= \mathrm{Rodrigues'\ rotation\ formula}
+\end{aligned}

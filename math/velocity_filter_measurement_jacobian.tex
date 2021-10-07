@@ -1,0 +1,10 @@
+\frac{\partial h(\vec{x}_t)}{\partial \vec{x}_{t-1}} =
+\begin{bmatrix}
+    -\frac{r}{J_w} sin \phi K_{f1} &  \frac{r}{J_w} cos \phi K_{f1} & \frac{r}{J_w} R K_{f1} & -\frac{r}{J_w}(r \omega_1 - v_1) & 0 & 0 & 0 \\
+     \frac{r}{J_w} sin \phi K_{f2} &  \frac{r}{J_w} cos \phi K_{f2} & \frac{r}{J_w} R K_{f2} & 0 & -\frac{r}{J_w}(r \omega_2 - v_2) & 0 & 0 \\
+     \frac{r}{J_w} sin \phi K_{f3} & -\frac{r}{J_w} cos \phi K_{f3} & \frac{r}{J_w} R K_{f3} & 0 & 0 & -\frac{r}{J_w}(r \omega_3 - v_3) & 0 \\
+    -\frac{r}{J_w} sin \phi K_{f4} & -\frac{r}{J_w} cos \phi K_{f4} & \frac{r}{J_w} R K_{f4} & 0 & 0 & 0 & -\frac{r}{J_w}(r \omega_4 - v_4) \\
+    -\frac{sin^2 \phi}{M}(K_{f1} + K_{f2} + K_{f3} + K_{f4})        & \frac{sin \phi cos \phi}{M}(K_{f1} - K_{f2} + K_{f3} - K_{f4}) & \frac{R sin \phi}{M}(K_{f1} - K_{f2} - K_{f3} + K_{f4})  & -\frac{sin \phi}{M}(r \omega_1 - v_1) & \frac{sin \phi}{M}(r \omega_2 - v_2) &  \frac{sin \phi}{M}(r \omega_3 - v_3) & -\frac{sin \phi}{M}(r \omega_4 - v_4) \\
+     \frac{sin \phi cos \phi}{M}(K_{f1} - K_{f2} + K_{f3} - K_{f4}) & -\frac{cos^2 \phi}{M}(K_{f1} + K_{f2} + K_{f3} + K_{f4})       & \frac{R cos \phi}{M}(-K_{f1} - K_{f2} + K_{f3} + K_{f4}) &  \frac{cos \phi}{M}(r \omega_1 - v_1) & \frac{cos \phi}{M}(r \omega_2 - v_2) & -\frac{cos \phi}{M}(r \omega_3 - v_3) & -\frac{sin \phi}{M}(r \omega_4 - v_4) \\
+    0 & 0 & 1 & 0 & 0 & 0 & 0
+\end{bmatrix}

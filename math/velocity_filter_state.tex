@@ -1,0 +1,52 @@
+\begin{aligned}
+\mathrm{Each\ wheel}
+& \left\{
+\begin{aligned}
+    \dot{\omega_i} &= \frac{K_t I_i - r F_i}{J_w} \\
+    F_i &= K_{f,i} (r \omega_i - v_i)
+\end{aligned}
+\right. \\
+\\
+\mathrm{Body}
+& \left\{
+\begin{aligned}
+    \dot{V_x} &= \frac{sin \phi}{M} (-F_1 + F_2 + F_3 - F_4) + \Omega V_y \\
+    \dot{V_y} &= \frac{cos \phi}{M} (F_1 + F_2 - F_3 - F_4) - \Omega V_x \\
+    \dot{\Omega} &= \frac{R}{J} (F_1 + F_2 + F_3 + F_4) \\
+    \begin{bmatrix}
+        v_1 \\
+        v_2 \\
+        v_3 \\
+        v_4
+    \end{bmatrix} &= 
+    \begin{bmatrix}
+    -1 & 1 & 1 \\
+    1 & 1 & 1 \\
+    1 & -1 & 1 \\
+    -1 & -1 & 1
+    \end{bmatrix}
+    \begin{bmatrix}
+    sin \phi V_x \\
+    cos \phi V_y \\
+    R \Omega
+    \end{bmatrix}
+\end{aligned}
+\right.
+\end{aligned}
+
+\begin{aligned}
+    \mathrm{where} \\
+    \omega_i &= \mathrm{Angular\ velocity\ of\ the\ wheel\ i\ [rad/s]} \\
+    K_t &= \mathrm{Torque\ constant\ of\ the\ motors\ [Nm/A]} \\
+    I_i &= \mathrm{Motor\ current\ of\ the\ wheel\ i\ [A]} \\
+    r &= \mathrm{Radius\ of\ the\ wheels\ [m]} \\
+    J_w &= \mathrm{Moment\ of\ inertia\ of\ the\ wheels\ [kgm^2]} \\
+    F_i &= \mathrm{Force\ to\ accelerate\ the\ body\ by\ the\ wheel\ i\ [N]} \\
+    K_{f,i} &= \mathrm{Friction\ coefficient\ of\ the\ wheel\ i\ [N/(m/s)]} \\
+    V_x &= \mathrm{Body\ velocity\ of\ X\ direction\ [m/s]} \\
+    V_y &= \mathrm{Body\ velocity\ of\ Y\ direction\ [m/s]} \\
+    \Omega &= \mathrm{Angular\ velocity\ of\ the\ body\ [rad/s]} \\
+    \phi &= \mathrm{Wheel\ angle\ [rad]} \\
+    M &= \mathrm{Body\ mass\ [kg]} \\
+    J &= \mathrm{Body\ inertia\ [kgm^2]}
+\end{aligned}

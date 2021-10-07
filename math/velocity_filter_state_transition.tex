@@ -1,0 +1,16 @@
+\begin{aligned}
+    \vec{x}_t &= f(\vec{x}_{t-1},\vec{u}_t) =
+    \begin{bmatrix}
+        V_x \\
+        V_y \\
+        \Omega \\
+        \vec{K}_f
+    \end{bmatrix} +
+    \begin{bmatrix}
+        \frac{sin \phi}{M}(-F_1 + F_2 + F_3 - F_4) + \Omega V_y \\
+        \frac{cos \phi}{M}(F_1 + F_2 - F_3 - F_4) - \Omega V_x \\
+        \frac{R}{J}(F_1 + F_2 + F_3 + F_4) \\
+        \vec{O}
+    \end{bmatrix} \Delta t \\
+    \vec{u}_t &= \left[ \vec{\omega} \right]
+\end{aligned}

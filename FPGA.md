@@ -112,7 +112,7 @@ muxed_park_tranformモジュールは一つのpark_transformモジュールを�
 - FPGA/App/software
   - controller
     - include  
-    このディレクトリのファイルはJetson/ros2/src/phoenix/include/phoenixと同一である
+    このディレクトリのファイルは[phoenix-jetson](https://github.com/Nkyoku/phoenix-jetson)から参照される
       - [shared_memory.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/include/shared_memory.hpp)  
       共有メモリのデータ構造を定義する構造体の定義
       - [status_flags.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/include/status_flags.hpp)  
@@ -144,10 +144,12 @@ muxed_park_tranformモジュールは一つのpark_transformモジュールを�
         ソフトウェアIIR LPFフィルタ
         - [gravity_filter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/gravity_filter.hpp)  
         重力加速度を分離するMahonyフィルタ
-        - [torque_observer.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/torque_observer.hpp)  
-        トルク推定器
-        - [velocity_filter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/velocity_filter.hpp)  
+        - [velocity_filter.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/velocity_filter.cpp), [velocity_filter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/velocity_filter.hpp)  
         エンコーダとIMUから車体速度を推定するカルマンフィルタ
+        - [acceleration_limitter.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/acceleration_limitter.cpp), [acceleration_limitter.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/acceleration_limitter.hpp)  
+        加速度制限器
+        - [const_matrix.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/filter/const_matrix.hpp)  
+        コンパイル時行列演算クラス
       - driver
         - [adc2.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/driver/adc2.hpp), [adc2.cpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/source/driver/adc2.cpp)  
         ADS1015を制御するドライバ
@@ -181,18 +183,18 @@ FPGAにはJetsonからSPI経由でアクセス可能な共有メモリ(data_ram_
 また後述するがエラーフラグ、フォルトフラグといったステータスフラグの確認とエラーフラグの解除にも使われる。  
 共有メモリの構造は[shared_memory.hpp](https://github.com/Nkyoku/phoenix-firmware/blob/master/FPGA/App/software/controller/include/shared_memory.hpp)で定義されている。  
 ```
-struct SharedMemory_t {
-    uint32_t ErrorFlags;
-    uint32_t FaultFlags;
-    uint32_t HeadChecksum;
-    struct Parameters_t {
-        uint32_t FrameNumber;
+struct SharedMemory {
+    uint32_t error_flags;
+    uint32_t fault_flags;
+    uint32_t head_checksum;
+    struct Parameters {
+        uint32_t frame_number;
         <<<パラメータ本体>>>
-    } Parameters;
-    uint32_t TailChecksum;
+    } parameters;
+    uint32_t tail_checksum;
 };
 ```
-共有メモリにパラメータを書き込む際、パラメータ本体とFrameNumberを合わせたデータのチェックサムを計算し、その値をHeadChecksumとTailChecksumにパラメータと一緒に書き込む。この手順により書き換え途中の共有メモリからNios IIがパラメータを読み出すことを防いでいる。FrameNumberはパラメータを書き込むたびにインクリメントすることでパラメータの更新をNios IIに伝える。  
+共有メモリにパラメータを書き込む際、パラメータ本体とframe_numberを合わせたデータのチェックサムを計算し、その値をhead_checksumとtail_checksumにパラメータと一緒に書き込む。この手順により書き換え途中の共有メモリからNios IIがパラメータを読み出すことを防いでいる。frame_numberはパラメータを書き込むたびにインクリメントすることでパラメータの更新をNios IIに伝える。  
 Jetsonから見た共有メモリーのベースアドレスは0x00000000番地である。  
 SPI経由でのメモリーアクセス方法は[SPI Slave/JTAG to Avalon Master Bridge Cores](https://www.intel.co.jp/content/dam/altera-www/global/ja_JP/pdfs/literature/hb/nios2/qts_qii55011.pdf)で部分的に解説されている。
 
@@ -253,7 +255,7 @@ DRV8312のnFAULTがLowになると検知される
 
 なおエンコーダの異常や断線を検知する機能は盛り込んでいないため覚悟すること。
 
-エラーフラグを解除するにはJetsonから共有メモリーのErrorFlagsに0xFFFFFFFFを書き込む。
+エラーフラグを解除するにはJetsonから共有メモリーのerror_flagsに0xFFFFFFFFを書き込む。
 するとエラーフラグの解除が試みられ、解除に成功すればこの値が0になる。
 0にならない場合はエラーの原因が残っていることを意味する。
 新たに有効なパラメータを共有メモリーに書き込むとロボットはモーター制御を再開する。

@@ -1,0 +1,23 @@
+\begin{aligned}
+    \min_{\vec{x} \in \mathbb{R}^4} & {\displaystyle \sum_{i=1}^4} w_i (x_i - a_i)^2 \\
+    & = \vec{x}^T Q \vec{x} - 2 \vec{p}^T \vec{x} + Const. \\
+    s.t. &
+    \begin{aligned}
+        \left| \frac{r}{4 K_t} \begin{bmatrix}
+            -1 &  1 & 1 &  1 \\
+             1 &  1 & 1 & -1 \\
+             1 & -1 & 1 &  1 \\
+            -1 & -1 & 1 & -1 \\
+        \end{bmatrix}
+        \left( \begin{bmatrix} \frac{M}{sin \phi} \\ \frac{M}{cos \phi} \\ \frac{J}{R} \\ M \end{bmatrix} \circ \vec{x} \right) \right| \leq \vec{\ell}
+    \end{aligned}
+\end{aligned}
+\begin{aligned}
+    \mathrm{where} & \\
+    Q &= diag(\vec{w}) \\
+    \vec{p} &= \vec{w} \circ \vec{a} \\
+    \vec{w} &= \mathrm{Priority\ of\ acceleration} \\
+    \vec{a} &= \mathrm{Reference\ body\ acceleration\ [m/s^2], [rad/s^2]} \\
+    \vec{x} &= \mathrm{Limitted\ body\ acceleration\ [m/s^2], [rad/s^2]} \\
+    \vec{\ell} &= \mathrm{Current\ limit\ of\ each\ motor\ [A]}
+\end{aligned}
