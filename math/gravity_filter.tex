@@ -9,7 +9,7 @@
     \end{cases} \\
     \vec{\omega}_t &= \vec{\tilde{\omega}}_t + K_p \vec{e}_t + K_i \vec{I}_t \\
     \vec{g}_t &= \begin{cases}
-        R(\vec{\omega}_t \Delta t)^T \vec{g}_{t-1} \left( (1 - K_g) + K_g \frac{||\vec{\tilde{a}}_t||}{||\vec{g}_{t-1}||} \right) & g_{th} < ||\vec{g}_{t-1}|| \\
+        R(\vec{\omega}_t \Delta t)^T \vec{g}_{t-1} \left( (1 - K_g) + K_g \frac{||\vec{\tilde{a}}_t||}{||\vec{g}_{t-1}||} \right) & g_{th} < \min(||\vec{g}_{t-1}||, ||\vec{\tilde{a}}_t||) \\
         (1 - K_g) R(\vec{\omega}_t \Delta t)^T \vec{g}_{t-1} + K_g \vec{\tilde{a}}_t & \mathrm{otherwise}
     \end{cases} \\
     \vec{a}_t &= \vec{\tilde{a}}_t - \vec{g}_t
